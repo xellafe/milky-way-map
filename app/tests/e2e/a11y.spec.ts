@@ -6,6 +6,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { expectAriaControlsResolved } from './ariaControls';
 import { serveFixtureData } from './fixtures';
 
 async function openApp(page: Page, query = '') {
@@ -91,11 +92,75 @@ test('language button controls its menu', async ({ page }) => {
 });
 
 async function scan(page: Page, include?: string) {
+  await expectAriaControlsResolved(page);
   const builder = new AxeBuilder({ page }).exclude('canvas');
   const results = await (include ? builder.include(include) : builder).analyze();
   const violations = results.violations.filter((v) => blocking(v.impact));
   expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
 }
+
+test('search: aria-controls targets exist closed and open', async ({ page }) => {
+  await openApp(page);
+  const input = page.getByTestId('search-input');
+  await expect(input).not.toHaveAttribute('aria-controls');
+  await expectAriaControlsResolved(page);
+  await input.click();
+  await input.fill('polaris');
+  const list = page.getByTestId('search-results');
+  await expect(list).toBeVisible();
+  const id = await list.getAttribute('id');
+  expect(id).toBeTruthy();
+  await expect(input).toHaveAttribute('aria-controls', id!);
+  await expectAriaControlsResolved(page);
+});
+
+test('language menu: aria-controls targets exist closed and open', async ({ page }) => {
+  await openApp(page);
+  await expectAriaControlsResolved(page);
+  await page.getByTestId('language-button').click();
+  await expect(page.getByTestId('language-menu')).toBeVisible();
+  await expectAriaControlsResolved(page);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('language-menu')).toHaveCount(0);
+  await expectAriaControlsResolved(page);
+});
+
+test('music: aria-controls targets exist collapsed and expanded', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('galaxy-map-music-collapsed', '1'));
+  await openApp(page);
+  const expand = page.getByTestId('music-expand');
+  await expect(expand).toBeVisible();
+  await expect(expand).not.toHaveAttribute('aria-controls');
+  await expectAriaControlsResolved(page);
+  await expand.click();
+  const collapse = page.getByTestId('music-collapse');
+  await expect(collapse).toBeVisible();
+  const id = await collapse.getAttribute('aria-controls');
+  expect(id).toBeTruthy();
+  await expect(page.locator(`[id="${id}"]`)).toHaveCount(1);
+  await expectAriaControlsResolved(page);
+  await collapse.click();
+  await expect(page.getByTestId('music-expand')).toBeVisible();
+  await expectAriaControlsResolved(page);
+});
+
+test('dock: aria-controls targets exist closed and open', async ({ page }) => {
+  await openApp(page);
+  for (const toggle of ['filters-toggle', 'view-toggle', 'options-toggle']) {
+    await expect(page.getByTestId(toggle)).not.toHaveAttribute('aria-controls');
+  }
+  await expectAriaControlsResolved(page);
+  await page.getByTestId('filters-toggle').click();
+  await expect(page.getByTestId('dock-panel')).toBeVisible();
+  await expect(page.getByTestId('filters-toggle')).toHaveAttribute('aria-controls', 'dock-panel');
+  await expect(page.getByTestId('view-toggle')).not.toHaveAttribute('aria-controls');
+  await expect(page.getByTestId('options-toggle')).not.toHaveAttribute('aria-controls');
+  await expectAriaControlsResolved(page);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dock-panel')).toHaveCount(0);
+  await expect(page.getByTestId('filters-toggle')).not.toHaveAttribute('aria-controls');
+  await expectAriaControlsResolved(page);
+});
 
 test('open language menu has no blocking axe violations', async ({ page }) => {
   await openApp(page);

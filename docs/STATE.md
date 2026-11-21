@@ -8,6 +8,14 @@
 - **Milestone completate:** **M0**–**M8** ✅, **M9 — rifinitura, performance, refresh CI, docs** ✅ (auto-verifica passata)
 - **Milestone corrente:** — **tutte le milestone M0–M9 implementate**. ✅ **`[FINAL HUMAN CHECK]` approvato dall'umano (2026-09-28)**: rilascio su GitHub Pages (vedi "Modifiche post-M9").
 
+## Feature 014 — `aria-controls` solo verso elementi montati (2026-11-21, branch `hotfix/014-aria-controls-target-check`, in corso)
+
+Spec: `factory/features/014-aria-controls-target-check/spec.md`.
+
+- Fix: combobox di ricerca, bottoni del music player e bottoni del dock espongono `aria-controls` solo mentre il bersaglio e' nel DOM (id da `useId`; il dock tiene il letterale `dock-panel`, condiviso da `Dock`, `Tabs`, `DockPanel`). Su phone il dock considera anche `sheetSnap !== 'closed'`.
+- Helper `expectAriaControlsResolved` (`app/tests/e2e/ariaControls.ts`), chiamato in ogni `scan()` e in test dedicati (ricerca, lingua, sheet, music, dock; desktop e phone).
+- AC7: su una build di `main` i 14 test dedicati falliscono (es. `search-input: #search-results`, `filters-toggle: #dock-panel`, `music-expand: #music-player-controls`) e passano sul branch.
+
 ## Issue #48 — pulizia del render: split di SystemScene, costanti annotate, hash del twinkle (2026-11-21, branch `feature/013-render-cleanup`, in corso)
 
 Spec: `factory/features/013-render-cleanup/spec.md`.

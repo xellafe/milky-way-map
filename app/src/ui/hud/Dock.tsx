@@ -33,6 +33,7 @@ export function Dock({
   const dockPanel = useGalaxyMapStore((s) => s.dockPanel);
   const toggleDockPanel = useGalaxyMapStore((s) => s.toggleDockPanel);
   const closeDockPanel = useGalaxyMapStore((s) => s.closeDockPanel);
+  const sheetSnap = useGalaxyMapStore((s) => s.sheetSnap);
   const buttonRefs = useRef(new Map<DockPanelId, HTMLButtonElement | null>());
 
   useEffect(() => {
@@ -67,7 +68,10 @@ export function Dock({
           type="button"
           aria-label={item.label}
           aria-expanded={dockPanel === item.id}
-          aria-controls="dock-panel"
+          aria-controls={
+            // Mirrors the mount condition of #dock-panel: on phones the sheet content unmounts when it is closed.
+            dockPanel === item.id && (!touch || sheetSnap !== 'closed') ? 'dock-panel' : undefined
+          }
           data-testid={item.testId}
           onClick={() => toggleDockPanel(item.id)}
           className={`relative flex ${touch ? 'h-11 w-11' : 'h-9 w-9'} items-center justify-center rounded-hud border border-hud-accent/30 bg-white/5 text-hud-text hover:bg-white/10`}

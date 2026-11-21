@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getExoplanetsStatus, loadExoplanets, searchHosts } from '../data/exoplanets';
 import { looksLikeCatalogId, searchByCatalogId } from '../data/idSearch';
@@ -85,6 +85,7 @@ export function SearchBox() {
   const [open, setOpen] = useState(false);
   // Phone (#25): the box is an icon until tapped, then fills the top bar up to help / language.
   const phone = useLayoutMode() !== 'desktop';
+  const listId = useId();
   const [fieldShown, setFieldShown] = useState(false);
   const collapsed = phone && !fieldShown;
   // Bumped when async catalogs (names index / exoplanets) finish loading,
@@ -223,7 +224,7 @@ export function SearchBox() {
         value={query}
         role="combobox"
         aria-expanded={showList}
-        aria-controls="search-results"
+        aria-controls={showList ? listId : undefined}
         aria-autocomplete="list"
         aria-activedescendant={
           showList && results.length > 0 ? optionId(results[activeIndex]!.key) : undefined
@@ -268,7 +269,7 @@ export function SearchBox() {
       </p>
       {showList && (
         <ul
-          id="search-results"
+          id={listId}
           role="listbox"
           data-testid="search-results"
           className={`hud-card font-hud text-sm ${
