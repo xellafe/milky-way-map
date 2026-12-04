@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { buildPlaylist, nextIndex, prevIndex } from '../lib/playlist';
 import { useCompactViewport, useLayoutMode } from '../lib/viewport';
@@ -17,7 +17,6 @@ const PLAYLIST = buildPlaylist(
     eager: true,
   }),
 );
-const CONTROLS_ID = 'music-player-controls';
 
 const BUTTON_CLASS =
   'rounded-hud border border-hud-accent/30 bg-white/5 px-1.5 py-0.5 font-hud text-sm text-hud-text hover:bg-white/10';
@@ -118,6 +117,7 @@ function useMusic() {
  */
 export function MusicPlayer() {
   const { t } = useTranslation();
+  const controlsId = useId();
   const {
     audioRef,
     playing,
@@ -178,7 +178,7 @@ export function MusicPlayer() {
   );
 
   const controls = (
-    <div id={CONTROLS_ID} className="flex flex-col gap-1">
+    <div id={controlsId} className="flex flex-col gap-1">
       <p data-testid="music-title" className="truncate font-hud text-xs text-hud-text">
         <Trans
           i18nKey="music.nowPlayingTitle"
@@ -230,7 +230,7 @@ export function MusicPlayer() {
           data-testid="music-collapse"
           aria-label={t('music.collapse')}
           aria-expanded={true}
-          aria-controls={CONTROLS_ID}
+          aria-controls={controlsId}
           onClick={() => change(false)}
           className={buttonClass}
         >
@@ -276,7 +276,6 @@ export function MusicPlayer() {
             data-testid="music-expand"
             aria-label={t('music.expand')}
             aria-expanded={false}
-            aria-controls={CONTROLS_ID}
             onClick={() => change(true)}
             className={buttonClass}
           >
